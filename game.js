@@ -129,12 +129,12 @@ function reset() {
   for (const i of items) scene.remove(i.m); for (const w of wreck) scene.remove(w.g); items = []; wreck = []; boss.visible = false; weather.set('day', true);
   S = { dist: 0, side: { '-1': -48, 1: -48 }, nextCastle: 0, fur: -40, furN: 0, next: 46, gap: 24, busy: { '-1': 0, 0: 0, 1: 0 }, path: 0, pow: 3, lane: 0, from: 0, x: 0, y: 0, vy: 0, air: false, roll: 0, speed: 11.5, ph: 0, bam: 0, score: 0, chase: 5, gap2: 4.5, inv: 0, magnet: 0, shield: 0, x2: 0, fly: 0, boots: 0, nougat: 0, trip: 0, deck: [], res: null, bossAt: 2000, arena: [], paid: 0, saved: false, settled: false, wx: 0, wxs: ['night', 'snow', 'rain'].sort(() => Math.random() - .5), cheer: 0, chat: rnd(14, 26), km: 0 }; skin(false); boy.boots(false); heldBag.visible = heldCan.visible = false;
   street(); put(PRE.column, 11, -6.4, { y: .14 }); pm.count = PN; for (const p of pts) p.l = 0;
-  hero.position.set(0, 0, 0); hero.rotation.set(0, PI, 0); boy.root.position.set(0, 0, 0); boy.root.rotation.set(0, 0, 0); boy.face('smile'); cart.visible = goldCart.visible = false; stars.visible = false; car.visible = false; for (const c of cops) c.root.visible = false; for (const d of dogs) d.root.visible = false;
+  hero.position.set(0, 0, 0); hero.rotation.set(0, PI, 0); boy.root.position.set(0, 0, 0); boy.root.rotation.set(0, 0, 0); boy.root.visible = true; boy.face('smile'); cart.visible = goldCart.visible = false; stars.visible = false; car.visible = false; for (const c of cops) c.root.visible = false; for (const d of dogs) d.root.visible = false;
 }
 const show = (id, on) => $(id).hidden = !on;
 const view = { a: 0, r: 8, h: 3, x: 0, y: 1.2, z: -4 }; let shake = 0;
 const portrait = () => cam.aspect < .8;
-function toMenu() { settle(); reset(); show('rescue', 0); wear(SAVE.eq); window.UI && UI.menu(); $('toast').classList.remove('on'); state = 'menu'; T = 0; show('menu', 1); show('hud', 0); show('over', 0); show('bPause', 0); show('bRec', 1); Object.assign(view, { a: 0, r: 7.5, h: 2.3, x: 0, y: 1.25, z: -3.5 }); SND.stopVoices(); }
+function toMenu() { settle(); reset(); hide(); show('rescue', 0); wear(SAVE.eq); window.UI && UI.menu(); $('toast').classList.remove('on'); state = 'menu'; T = 0; show('menu', 1); show('hud', 0); show('over', 0); show('bPause', 0); show('bRec', 1); Object.assign(view, { a: 0, r: 7.5, h: 2.3, x: 0, y: 1.25, z: -3.5 }); SND.stopVoices(); }
 function start() { wear(SAVE.eq); SND.init(); SND.play(true); SND.say('start', 'now'); show('menu', 0); show('bRec', 0); show('bank', 0); state = 'cut'; T = 0; cut = { x: hero.position.x, z: hero.position.z, r: hero.rotation.y, broke: 0, cop: 0 }; cut.r = Math.atan2(Math.sin(cut.r), Math.cos(cut.r)); if (cut.r < 0) cut.r += 2 * PI; }
 function run() { show('bank', 0); state = 'run'; T = 0; show('hud', 1); show('bPause', 1); show('over', 0); show('bRec', 0); hide(); boy.face('smile'); boy.root.position.set(0, 0, 0); boy.root.rotation.set(0, 0, 0); hero.position.set(0, 0, 0); hero.rotation.set(0, PI, 0); cart.visible = false; for (const c of cops) c.root.visible = true; for (const d of dogs) d.root.visible = true; }
 function again() { settle(); reset(); wear(SAVE.eq); show('rescue', 0); show('menu', 0); SND.init(); SND.play(true); SND.say('start', 'now'); run(); SND.fx('whistle'); Object.assign(view, { a: 0, r: 7, h: 3.6, x: 0, y: 1.4, z: -3 }); }
@@ -298,7 +298,7 @@ function step(dt) {
   const P = portrait(); let g;
   if (state === 'menu') g = { a: Math.sin(T * .22) * .22, r: P ? 5.2 : 5.2, h: 1.5, x: 0, y: P ? .75 : .5, z: -3.2, k: 3 };
   else if (state === 'cut') g = T < .95 ? { a: .1, r: 6.2, h: 2, x: 0, y: 1.1, z: -2.4, k: 4 } : { a: PI - .3, r: P ? 5 : 4.6, h: 1.55, x: .1, y: 1.15, z: (cut.z1 || 0) + 1.4, k: 1.6 };
-  else if (state === 'shop') { const w = !P && innerWidth > 760, off = w ? 440 / innerWidth * 1.9 * cam.aspect * (shopTab === 'cart' ? 1.15 : 1) : 0; g = { a: 0, r: P || !w ? 5.2 : 3.7, h: .35, x: off, y: w ? .9 : -.75, z: 0, k: 5 }; }
+  else if (state === 'shop') { const w = !P && innerWidth > 560, off = w ? Math.min(440, innerWidth * .54) / innerWidth * 1.9 * cam.aspect * (shopTab === 'cart' ? 1.15 : 1) : 0; g = { a: 0, r: P || !w ? 5.2 : 3.7, h: .35, x: off, y: w ? .9 : -.75, z: 0, k: 5 }; }
   else if (state === 'run') g = { a: 0, r: P ? 9.9 : 9.3, h: 2.95 + S.y * .1, x: S.x * .78, y: 1.3 + S.y * .72, z: -2.7, k: T < 1.6 ? 3.4 : 9 };
   else g = { a: .25, r: P ? 6.2 : 5.4, h: 1.9, x: S.x, y: P ? .5 : .75, z: .2, k: 2.6 };
   for (const k of ['a', 'r', 'h', 'x', 'y', 'z']) view[k] = damp(view[k], g[k], g.k, dt); shake = Math.max(0, shake - dt * 2.2); const q = calm ? 0 : shake * .16;

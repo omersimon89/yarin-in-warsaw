@@ -27,7 +27,7 @@ class Kit {
   }
   box(w, h, d, c, x, y, z, rx, ry, rz) { return this.add(new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, ry, rz); }
   cyl(r1, r2, h, c, x, y, z, rx, ry, rz, n = 14) { return this.add(new THREE.CylinderGeometry(r1, r2, h, n), c, x, y, z, rx, ry, rz); }
-  ball(r, c, x, y, z, sx, sy, sz, rx = 0, rz = 0) { return this.add(new THREE.SphereGeometry(r, 18, 14), c, x, y, z, rx, 0, rz, sx, sy, sz); }
+  ball(r, c, x, y, z, sx, sy, sz, rx = 0, rz = 0) { return this.add(new THREE.SphereGeometry(r, ...(this.seg || [18, 14])), c, x, y, z, rx, 0, rz, sx, sy, sz); }
   bar(a, b, r, c) { // rod between two points
     const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length();
     const g = new THREE.CylinderGeometry(r, r, L, 6);
