@@ -88,6 +88,8 @@ const SND = (() => {
     whistle() { const t = ac.currentTime; for (let i = 0; i < 12; i++) tone(i % 2 ? 2350 : 2150, t + i * .035, .05, 'square', .08); },
     siren() { const t = ac.currentTime; for (let i = 0; i < 6; i++) tone(i % 2 ? 620 : 830, t + i * .33, .36, 'triangle', .2); },
     fart() { const t = ac.currentTime, d = .3 + Math.random() * .3; for (let i = 0; i < d / .035; i++) tone(70 + Math.random() * 45, t + i * .035, .05, 'sawtooth', .16); noise(t, d, .12, 240); },
+    bell() { const t = ac.currentTime; for (let i = 0; i < 5; i++) { tone(1960, t + i * .13, .22, 'triangle', .2); tone(2940, t + i * .13, .15, 'sine', .1); } },
+    bark() { const t = ac.currentTime; for (const d of [0, .22, .5]) { tone(420, t + d, .12, 'sawtooth', .3, master, 170); noise(t + d, .1, .35, 900); } },
     gulp() { const t = ac.currentTime; noise(t, .25, .3, 5000, master, 'highpass'); for (let i = 0; i < 3; i++) tone(190, t + .15 + i * .13, .1, 'sine', .4, master, 340); },
     power() { const t = ac.currentTime; [0, 4, 7, 12].forEach((n, i) => tone(hz(n + 12), t + i * .07, .2, 'square', .13)); }
   };

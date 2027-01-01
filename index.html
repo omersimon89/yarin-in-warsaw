@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>ירין והעגלה בוורשה</title>
-<meta name="claude:search" content="A 3D endless runner game in Hebrew set on the streets of Warsaw, in the style of Subway Surfers. A cartoon boy crashes a golden serving cart, police and dogs chase him, and he dodges trams and barriers while collecting Bamba peanut snacks and power-ups such as a cola jet pack and football boots. Swipe or use arrow keys to play. Bright, toy-like low-poly city.">
+<meta name="claude:search" content="A 3D endless runner game in Hebrew set on the streets of Warsaw. A cartoon boy crashes a golden serving cart, police and dogs chase him, and he dodges trams and barriers while collecting Bamba peanut snacks and power-ups such as a cola jet pack and football boots. Swipe or use arrow keys to play. Bright, toy-like low-poly city.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <link rel="artifact-thumbnail" href="images/thumb.jpg">
 <link rel="icon" type="image/png" href="images/icon-192.png">
@@ -61,6 +61,23 @@ h1 span{display:block;font-size:.62em;color:#fff;white-space:nowrap}
 #load b{background:var(--yel);padding:12px 28px;border-radius:18px;font-size:24px;font-weight:900}
 .card{touch-action:pan-y}.pick{display:block;background:var(--red);color:#fff;border-radius:14px;padding:12px;font-weight:700;cursor:pointer}.pick input{position:absolute;opacity:0;width:1px;height:1px}
 @media(max-height:480px){#menu .low{gap:8px}#go{padding:6px 24px}.hint{font-size:14px;padding:4px 12px}.chip{font-size:18px;padding:3px 12px}.chip svg{width:22px;height:22px}#hud>div{gap:5px}.card{padding:14px 20px}.card h2{font-size:25px}.big{font-size:42px}.card button{margin-top:8px;padding:8px}}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.row button{background:#fff6df;padding:8px 18px;border-radius:14px;box-shadow:0 4px 0 #cdb183;display:flex;gap:8px;align-items:center}
+.row button i{background:var(--red);color:#fff;border-radius:10px;padding:0 8px;font-style:normal;font-size:15px}
+#bank{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:4}
+#shop{position:fixed;z-index:6;inset:auto 0 0 0;height:54%;background:var(--cream);border-radius:26px 26px 0 0;border-top:6px solid var(--red);padding:12px 14px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+@media(min-width:761px) and (min-aspect-ratio:4/5){#shop{inset:0 0 0 auto;width:440px;height:auto;border-radius:26px 0 0 26px;border-top:0;border-right:0;border-left:6px solid var(--red);padding-top:76px}}
+#tabs{display:flex;gap:5px;flex:none}#tabs button{flex:1 1 auto;min-width:0;padding:6px 4px;border-radius:12px;background:#ecd9ae;font-size:15px}#tabs button[aria-selected=true]{background:var(--red);color:#fff}
+#goods{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-rows:max-content;gap:9px;align-content:start;touch-action:pan-y;padding:3px}
+#goods button{background:#fff;border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:15px;line-height:1.15;border:3px solid #ecd9ae;justify-content:flex-start}#goods button[aria-pressed=true]{border-color:var(--red)}
+#goods s{display:block;flex:none;width:44px;height:44px;border-radius:50%;border:3px solid #2b1410}#goods small{font-weight:900;font-size:15px;color:#8a4a00}#goods small.on{color:#1b7a3e}
+#goods .up{grid-column:1/-1;flex-direction:row;justify-content:space-between;text-align:right;padding:10px 14px}
+#buy{flex:none;display:flex;gap:8px}#buy button{flex:1;border-radius:16px;padding:10px;background:#ecd9ae}#buy .main{flex:2;background:var(--yel);box-shadow:0 5px 0 #b67c00;font-weight:900;font-size:20px}#buy .main:disabled{background:#d9ccb0;box-shadow:none;color:#6b5a45;cursor:default}
+.mis{text-align:right;padding:10px 0;border-bottom:2px solid #ecd9ae}.mis b{display:block}.mis u{display:block;height:12px;border-radius:6px;background:#ecd9ae;overflow:hidden;margin:6px 0 3px;text-decoration:none}.mis u i{display:block;height:100%;background:var(--red)}.mis.ok u i{background:#1b9a4e}.mis small{color:#7a5a45;font-size:15px}
+#tops{text-align:right;padding:0;list-style:none;max-height:38vh;overflow:auto;margin:8px 0}#tops li{display:flex;gap:10px;padding:7px 4px;border-bottom:2px solid #ecd9ae}#tops li b{flex:1;overflow-wrap:anywhere}#tops li span{font-variant-numeric:tabular-nums}
+#nick{width:100%;font:700 18px Rubik,Arial;padding:11px;border-radius:12px;border:3px solid #ecd9ae;background:#fff;color:var(--ink);text-align:center;user-select:text;-webkit-user-select:text;touch-action:auto}
+#rBar{height:10px;border-radius:5px;background:var(--red);transform-origin:right;margin-top:14px}
+#note{position:fixed;top:max(76px,calc(env(safe-area-inset-top) + 66px));left:50%;transform:translateX(-50%);background:#1b7a3e;color:#fff;font-weight:700;border-radius:14px;padding:8px 16px;z-index:8;text-align:center;max-width:90vw}
+@media(max-height:480px){.row button{padding:4px 12px;min-height:38px}#menu .hint{display:none}#shop{padding-top:64px;gap:6px}}
 @media(prefers-reduced-motion:reduce){#go{animation:none}}
 </style>
 </head>
@@ -70,7 +87,7 @@ h1 span{display:block;font-size:.62em;color:#fff;white-space:nowrap}
 <div id="flash"></div>
 <div id="menu" class="layer">
   <h1>ירין <span>והעגלה בוורשה</span></h1>
-  <div class="low"><div id="go">לחצו כדי להתחיל</div><div class="hint">החליקו או השתמשו בחיצים: לצדדים, למעלה לקפיצה, למטה לגלגול</div></div>
+  <div class="low"><div id="go">לחצו כדי להתחיל</div><div class="row"><button id="bShop">חנות</button><button id="bMis">משימות <i id="misN"></i></button><button id="bTop">שיאים</button></div><div class="hint" id="hint">החליקו או השתמשו בחיצים: לצדדים, למעלה לקפיצה, למטה לגלגול</div></div>
 </div>
 <div id="hud" class="layer" hidden>
   <div><div class="chip"><span id="score">0</span><small id="mult"></small></div>
@@ -78,6 +95,9 @@ h1 span{display:block;font-size:.62em;color:#fff;white-space:nowrap}
   <div class="chip"><span id="dist">0</span><small>מטר</small></div>
   <div id="pow"></div></div>
 </div>
+<div id="bank" class="chip"><span id="bankN">0</span><svg viewBox="0 0 30 30"><path d="M6 20C3 13 9 5 17 5c5 0 9 3 8 7-1 3-4 2-7 3-4 1-4 4-5 7-1 4-5 3-7-2z" fill="#f3b04a" stroke="#a8641b" stroke-width="2"/></svg></div>
+<section id="shop" hidden aria-label="חנות"><div id="tabs" role="tablist"></div><div id="goods"></div><div id="buy"><button class="main" id="bBuy"></button><button id="bShopClose">יציאה</button></div></section>
+<div id="note" role="status" hidden></div>
 <div id="tools">
   <button id="bPause" aria-label="השהיה" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
   <button id="bMute" aria-label="מוזיקה"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path id="mx" d="M3 3l18 18" visibility="hidden"/></svg></button>
@@ -87,12 +107,20 @@ h1 span{display:block;font-size:.62em;color:#fff;white-space:nowrap}
 <div id="toast"></div>
 <div id="over" class="layer panel" hidden><div class="card">
   <h2>המשטרה תפסה את ירין!</h2><div class="big" id="oScore">0</div><p id="oInfo"></p>
-  <button class="main" id="bAgain">עוד פעם</button><button id="bHome">למסך הפתיחה</button></div></div>
+  <button class="main" id="bAgain">עוד פעם</button><button id="bOverShop">לחנות</button><button id="bOverTop">טבלת שיאים</button><button id="bHome">למסך הפתיחה</button></div></div>
+<div id="rescue" class="layer panel" hidden><div class="card"><h2>הכלב רעב!</h2><p>אם תיתנו לו 100 במבות, הוא ישחרר את ירין.<br>יש לכם <b id="rFunds"></b> במבות.</p><button class="main" id="bRescue">לתת לכלב 100 במבות</button><button id="bNoRescue">לוותר</button><div id="rBar"></div></div></div>
+<div id="missions" class="layer panel" hidden><div class="card"><h2>המשימות של היום</h2><div id="misL"></div><button class="main" data-close="missions">סגירה</button></div></div>
+<div id="board" class="layer panel" hidden><div class="card"><h2>טבלת שיאים</h2><p id="topInfo"></p><label for="nick">הכינוי שלך (לא שם מלא)</label><input id="nick" maxlength="12" autocomplete="off"><ol id="tops"></ol><button id="bDare">העתקת קישור אתגר לחבר</button><button class="main" data-close="board">סגירה</button></div></div>
 <div id="paused" class="layer panel" hidden><div class="card"><h2>הפסקה</h2><button class="main" id="bResume">ממשיכים</button></div></div>
 <div id="recs" class="layer panel" hidden><div class="card"><h2>הקלטות</h2><p>אפשר לבחור את כל הקבצים יחד לפי המספר בשם הקובץ, או כל אחד בנפרד. ההקלטות נשמרות רק במכשיר הזה.</p><label class="pick" for="fAll">בחירת כל ההקלטות<input type="file" accept="audio/*" multiple id="fAll"></label><div id="slots"></div><button class="main" id="bRecClose">סגירה</button></div></div>
 <script src="three.min.js"></script>
 <script src="models.js"></script>
+<script src="costumes.js"></script>
+<script src="world.js"></script>
+<script src="config.js"></script>
+<script src="meta.js"></script>
 <script src="sound.js"></script>
 <script src="game.js"></script>
+<script src="ui.js"></script>
 </body>
 </html>
