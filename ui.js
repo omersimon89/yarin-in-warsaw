@@ -32,11 +32,11 @@ let noteT; function note(t) { $('note').textContent = t; show('note', 1); clearT
 MISS.onDone = (t, p) => { note(`המשימה הושלמה: ${t}. קיבלת ${p} במבות!`); SND.fx('power'); };
 async function board() {
   show('board', 1); $('nick').value = SAVE.nick; $('tops').textContent = ''; $('topInfo').textContent = BOARD.on ? 'השיאים של כולם' : 'השיאים במכשיר הזה';
-  let L; try { L = await BOARD.top(); } catch (e) { L = SAVE.board; $('topInfo').textContent = 'אין חיבור לטבלה המשותפת. אלה השיאים במכשיר הזה.'; }
+  let L; try { await BOARD.sync(); L = await BOARD.top(); } catch (e) { L = SAVE.board; $('topInfo').textContent = 'אין חיבור לטבלה המשותפת. אלה השיאים במכשיר הזה.'; }
   $('tops').replaceChildren(...L.map((r, i) => { const li = document.createElement('li'), n = document.createElement('span'), b = document.createElement('b'), s = document.createElement('span'); n.textContent = i + 1; b.textContent = r.nick; s.textContent = fmt(+r.score || 0); li.append(n, b, s); return li; }));
   if (!L.length) { const li = document.createElement('li'); li.textContent = 'עוד אין שיאים. הריצה הבאה תהיה הראשונה!'; $('tops').append(li); }
 }
-$('nick').onchange = e => { SAVE.nick = e.target.value.trim().slice(0, 12); SAVE.save(); };
+$('nick').onchange = e => { SAVE.nick = e.target.value.trim().slice(0, 12); SAVE.save(); if (BOARD.on) board(); };
 $('bDare').onclick = async e => { const top = SAVE.board[0], b = e.currentTarget; if (!top) { b.textContent = 'קודם צריך לשחק פעם אחת'; return; } const u = location.href.split('#')[0] + '#beat-' + top.score; try { await navigator.clipboard.writeText(u); b.textContent = 'הקישור הועתק!'; } catch (x) { b.textContent = u; } };
 document.addEventListener('click', e => { const c = e.target.dataset && e.target.dataset.close; if (c) show(c, 0); });
 for (const [id, f] of [['bShop', shop], ['bMis', missions], ['bTop', board]]) $(id).onclick = e => { e.stopPropagation(); f(); };

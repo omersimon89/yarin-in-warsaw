@@ -108,7 +108,7 @@ h1 span{display:block;font-size:.62em;color:#fff;white-space:nowrap}
   <button class="main" id="bAgain">עוד פעם</button><button id="bOverShop">לחנות</button><button id="bOverTop">טבלת שיאים</button><button id="bHome">למסך הפתיחה</button></div></div>
 <div id="rescue" class="layer panel" hidden><div class="card"><h2>הכלב רעב!</h2><p>אם תיתנו לו 100 במבות, הוא ישחרר את ירין.<br>יש לכם <b id="rFunds"></b> במבות.</p><button class="main" id="bRescue">לתת לכלב 100 במבות</button><button id="bNoRescue">לוותר</button><div id="rBar"></div></div></div>
 <div id="missions" class="layer panel" hidden><div class="card"><h2>המשימות של היום</h2><div id="misL"></div><button class="main" data-close="missions">סגירה</button></div></div>
-<div id="board" class="layer panel" hidden><div class="card"><h2>טבלת שיאים</h2><p id="topInfo"></p><label for="nick">הכינוי שלך (לא שם מלא)</label><input id="nick" maxlength="12" autocomplete="off"><ol id="tops"></ol><button id="bDare">העתקת קישור אתגר לחבר</button><button class="main" data-close="board">סגירה</button></div></div>
+<div id="board" class="layer panel" hidden><div class="card"><h2>טבלת שיאים</h2><p id="topInfo"></p><label for="nick">הכינוי שלך, יוצג לכולם (לא שם מלא)</label><input id="nick" maxlength="12" autocomplete="off"><ol id="tops"></ol><button id="bDare">העתקת קישור אתגר לחבר</button><button class="main" data-close="board">סגירה</button></div></div>
 <div id="paused" class="layer panel" hidden><div class="card"><h2>הפסקה</h2><button class="main" id="bResume">ממשיכים</button></div></div>
 <div id="recs" class="layer panel" hidden><div class="card"><h2>הקלטות</h2><p>אפשר לבחור את כל הקבצים יחד לפי המספר בשם הקובץ, או כל אחד בנפרד. ההקלטות נשמרות רק במכשיר הזה.</p><label class="pick" for="fAll">בחירת כל ההקלטות<input type="file" accept="audio/*" multiple id="fAll"></label><div id="slots"></div><button class="main" id="bRecClose">סגירה</button></div></div>
 <script>
@@ -681,9 +681,8 @@ function makeWeather(scene, hemi, sun, road, walks, pal) {
 
 </script>
 <script>
-// Shared leaderboard (optional). See LEADERBOARD.md: paste the two values from a free Supabase project here.
-// Only the public "anon" key belongs in this file, never the service key.
-window.ONLINE = { url: '', key: '' };
+// Shared leaderboard (Firebase Firestore). This web key is public by design: access is limited by firestore.rules.
+window.ONLINE = { project: 'warsaw-cart-game', key: 'AIzaSyDLnMwxThmEBGLO9nAbV6HonzOYvDNtpMs' };
 
 </script>
 <script>
@@ -702,11 +701,14 @@ const MISS = {
   hit(id, n = 1, max) { const m = this.list().find(x => x.id === id); if (!m || m.done) return; const [goal, prize, text] = MISSIONS[id]; m.n = Math.min(goal, max ? Math.max(m.n, n) : m.n + n); if (m.n >= goal) { m.done = true; SAVE.bank += prize; SAVE.save(); this.onDone && this.onDone(text, prize); } }
 };
 const BOARD = {
-  get on() { return !!(window.ONLINE && ONLINE.url && ONLINE.key); },
-  head() { return { apikey: ONLINE.key, Authorization: 'Bearer ' + ONLINE.key, 'Content-Type': 'application/json' }; },
-  add(score, dist) { if (score < 1) return; SAVE.board.push({ nick: SAVE.nick || 'שחקן', score, dist }); SAVE.board.sort((a, b) => b.score - a.score); SAVE.board.length = Math.min(10, SAVE.board.length); SAVE.save();
-    if (this.on && SAVE.nick) fetch(ONLINE.url + '/rest/v1/scores', { method: 'POST', headers: this.head(), body: JSON.stringify({ nick: SAVE.nick, score, dist }) }).catch(() => {}); },
-  async top() { if (!this.on) return SAVE.board; const r = await fetch(ONLINE.url + '/rest/v1/scores?select=nick,score,dist&order=score.desc&limit=100', { headers: this.head() }); if (!r.ok) throw new Error(r.status); const seen = new Set(); return (await r.json()).filter(x => !seen.has(x.nick) && seen.add(x.nick)).slice(0, 20); }
+  get on() { return !!(window.ONLINE && ONLINE.project && ONLINE.key); },
+  call(path, body) { return fetch(`https://firestore.googleapis.com/v1/projects/${ONLINE.project}/databases/(default)/documents${path}?key=${ONLINE.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); },
+  add(score, dist) { if (score < 1) return; SAVE.board.push({ nick: SAVE.nick || 'שחקן', score, dist }); SAVE.board.sort((a, b) => b.score - a.score); SAVE.board.length = Math.min(10, SAVE.board.length); SAVE.save(); this.sync(); },
+  // sends this device's best run, once, and only after a nickname was chosen; a failed send is tried again next time
+  async sync() { const b = SAVE.board[0], nick = SAVE.nick; if (!this.on || !nick || !b || this.busy) return; const id = nick + ':' + b.score; if (SAVE.sent === id) return;
+    this.busy = true; try { await this.call('/scores', { fields: { nick: { stringValue: nick }, score: { integerValue: String(b.score) }, dist: { integerValue: String(b.dist) } } }); SAVE.sent = id; SAVE.save(); } catch (e) {} this.busy = false; },
+  async top() { if (!this.on) return SAVE.board; const r = await this.call(':runQuery', { structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: 100 } }); const seen = new Set();
+    return r.filter(x => x.document).map(x => { const f = x.document.fields; return { nick: f.nick.stringValue, score: +f.score.integerValue, dist: +f.dist.integerValue }; }).filter(x => !seen.has(x.nick) && seen.add(x.nick)).slice(0, 20); }
 };
 
 </script>
@@ -1192,11 +1194,11 @@ let noteT; function note(t) { $('note').textContent = t; show('note', 1); clearT
 MISS.onDone = (t, p) => { note(`המשימה הושלמה: ${t}. קיבלת ${p} במבות!`); SND.fx('power'); };
 async function board() {
   show('board', 1); $('nick').value = SAVE.nick; $('tops').textContent = ''; $('topInfo').textContent = BOARD.on ? 'השיאים של כולם' : 'השיאים במכשיר הזה';
-  let L; try { L = await BOARD.top(); } catch (e) { L = SAVE.board; $('topInfo').textContent = 'אין חיבור לטבלה המשותפת. אלה השיאים במכשיר הזה.'; }
+  let L; try { await BOARD.sync(); L = await BOARD.top(); } catch (e) { L = SAVE.board; $('topInfo').textContent = 'אין חיבור לטבלה המשותפת. אלה השיאים במכשיר הזה.'; }
   $('tops').replaceChildren(...L.map((r, i) => { const li = document.createElement('li'), n = document.createElement('span'), b = document.createElement('b'), s = document.createElement('span'); n.textContent = i + 1; b.textContent = r.nick; s.textContent = fmt(+r.score || 0); li.append(n, b, s); return li; }));
   if (!L.length) { const li = document.createElement('li'); li.textContent = 'עוד אין שיאים. הריצה הבאה תהיה הראשונה!'; $('tops').append(li); }
 }
-$('nick').onchange = e => { SAVE.nick = e.target.value.trim().slice(0, 12); SAVE.save(); };
+$('nick').onchange = e => { SAVE.nick = e.target.value.trim().slice(0, 12); SAVE.save(); if (BOARD.on) board(); };
 $('bDare').onclick = async e => { const top = SAVE.board[0], b = e.currentTarget; if (!top) { b.textContent = 'קודם צריך לשחק פעם אחת'; return; } const u = location.href.split('#')[0] + '#beat-' + top.score; try { await navigator.clipboard.writeText(u); b.textContent = 'הקישור הועתק!'; } catch (x) { b.textContent = u; } };
 document.addEventListener('click', e => { const c = e.target.dataset && e.target.dataset.close; if (c) show(c, 0); });
 for (const [id, f] of [['bShop', shop], ['bMis', missions], ['bTop', board]]) $(id).onclick = e => { e.stopPropagation(); f(); };

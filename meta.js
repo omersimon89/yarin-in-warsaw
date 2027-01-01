@@ -13,9 +13,12 @@ const MISS = {
   hit(id, n = 1, max) { const m = this.list().find(x => x.id === id); if (!m || m.done) return; const [goal, prize, text] = MISSIONS[id]; m.n = Math.min(goal, max ? Math.max(m.n, n) : m.n + n); if (m.n >= goal) { m.done = true; SAVE.bank += prize; SAVE.save(); this.onDone && this.onDone(text, prize); } }
 };
 const BOARD = {
-  get on() { return !!(window.ONLINE && ONLINE.url && ONLINE.key); },
-  head() { return { apikey: ONLINE.key, Authorization: 'Bearer ' + ONLINE.key, 'Content-Type': 'application/json' }; },
-  add(score, dist) { if (score < 1) return; SAVE.board.push({ nick: SAVE.nick || 'שחקן', score, dist }); SAVE.board.sort((a, b) => b.score - a.score); SAVE.board.length = Math.min(10, SAVE.board.length); SAVE.save();
-    if (this.on && SAVE.nick) fetch(ONLINE.url + '/rest/v1/scores', { method: 'POST', headers: this.head(), body: JSON.stringify({ nick: SAVE.nick, score, dist }) }).catch(() => {}); },
-  async top() { if (!this.on) return SAVE.board; const r = await fetch(ONLINE.url + '/rest/v1/scores?select=nick,score,dist&order=score.desc&limit=100', { headers: this.head() }); if (!r.ok) throw new Error(r.status); const seen = new Set(); return (await r.json()).filter(x => !seen.has(x.nick) && seen.add(x.nick)).slice(0, 20); }
+  get on() { return !!(window.ONLINE && ONLINE.project && ONLINE.key); },
+  call(path, body) { return fetch(`https://firestore.googleapis.com/v1/projects/${ONLINE.project}/databases/(default)/documents${path}?key=${ONLINE.key}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }); },
+  add(score, dist) { if (score < 1) return; SAVE.board.push({ nick: SAVE.nick || 'שחקן', score, dist }); SAVE.board.sort((a, b) => b.score - a.score); SAVE.board.length = Math.min(10, SAVE.board.length); SAVE.save(); this.sync(); },
+  // sends this device's best run, once, and only after a nickname was chosen; a failed send is tried again next time
+  async sync() { const b = SAVE.board[0], nick = SAVE.nick; if (!this.on || !nick || !b || this.busy) return; const id = nick + ':' + b.score; if (SAVE.sent === id) return;
+    this.busy = true; try { await this.call('/scores', { fields: { nick: { stringValue: nick }, score: { integerValue: String(b.score) }, dist: { integerValue: String(b.dist) } } }); SAVE.sent = id; SAVE.save(); } catch (e) {} this.busy = false; },
+  async top() { if (!this.on) return SAVE.board; const r = await this.call(':runQuery', { structuredQuery: { from: [{ collectionId: 'scores' }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: 100 } }); const seen = new Set();
+    return r.filter(x => x.document).map(x => { const f = x.document.fields; return { nick: f.nick.stringValue, score: +f.score.integerValue, dist: +f.dist.integerValue }; }).filter(x => !seen.has(x.nick) && seen.add(x.nick)).slice(0, 20); }
 };

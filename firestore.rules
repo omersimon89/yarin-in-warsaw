@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Anyone may read the board and add a valid score. Nobody can change or delete one.
+    match /scores/{id} {
+      allow list: if request.query.limit <= 100;
+      allow create: if request.resource.data.keys().hasOnly(['nick', 'score', 'dist'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() >= 1 && request.resource.data.nick.size() <= 12
+        && request.resource.data.score is int && request.resource.data.score >= 1 && request.resource.data.score <= 5000000
+        && request.resource.data.dist is int && request.resource.data.dist >= 0 && request.resource.data.dist <= 500000;
+    }
+  }
+}

@@ -1,3 +1,2 @@
-// Shared leaderboard (optional). See LEADERBOARD.md: paste the two values from a free Supabase project here.
-// Only the public "anon" key belongs in this file, never the service key.
-window.ONLINE = { url: '', key: '' };
+// Shared leaderboard (Firebase Firestore). This web key is public by design: access is limited by firestore.rules.
+window.ONLINE = { project: 'warsaw-cart-game', key: 'AIzaSyDLnMwxThmEBGLO9nAbV6HonzOYvDNtpMs' };
